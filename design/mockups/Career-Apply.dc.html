@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>ALTIMA CAREER Form ứng tuyển</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1e5a8c}a:hover{color:#123d61}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; font-family: 'Be Vietnam Pro', sans-serif; color: #17212b; background: #ffffff; display: flex; flex-direction: column">
+
+<div style="padding: 16px 20px; border-bottom: 1px solid #e1e7ef; display: flex; justify-content: space-between; align-items: center">
+<div style="font-weight: 700; color: #1e5a8c">ALTIMA <span style="font-weight: 500">CAREER</span></div>
+<div style="font-size: 13px; color: #4b5866">Tiếng Việt</div>
+</div>
+
+<sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 16px 20px 0">
+<div style="font-size: 13px; color: #4b5866">Ứng tuyển: Nhân viên chăm sóc · Kanagawa</div>
+<div style="display: flex; gap: 6px; margin: 12px 0 6px">
+<div style="flex: 1; height: 6px; border-radius: 3px; background: {{bar1}}"></div>
+<div style="flex: 1; height: 6px; border-radius: 3px; background: {{bar2}}"></div>
+<div style="flex: 1; height: 6px; border-radius: 3px; background: {{bar3}}"></div>
+</div>
+<div style="font-size: 13px; font-weight: 700; color: #1e5a8c">Bước {{step}}/3 · {{stepName}}</div>
+</div>
+</sc-if>
+
+<div style="flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px">
+
+<sc-if value="{{s1}}" hint-placeholder-val="{{ true }}">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Họ tên (chữ Latin, như hộ chiếu)
+<input placeholder="NGUYEN VAN A" style="min-height: 48px; padding: 0 12px; border: 1px solid #c9d3df; border-radius: 8px; font: inherit; font-size: 16px">
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Ngày sinh
+<input type="date" style="min-height: 48px; padding: 0 12px; border: 1px solid #c9d3df; border-radius: 8px; font: inherit; font-size: 16px">
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Quốc tịch
+<select style="min-height: 48px; padding: 0 12px; border: 1px solid #c9d3df; border-radius: 8px; font: inherit; font-size: 16px; background: #ffffff"><option>Việt Nam</option><option>Indonesia</option><option>Myanmar</option><option>Philippines</option></select>
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Số điện thoại / Zalo / WhatsApp
+<input type="tel" placeholder="+84 ..." style="min-height: 48px; padding: 0 12px; border: 1px solid #c9d3df; border-radius: 8px; font: inherit; font-size: 16px">
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Email (không bắt buộc)
+<input type="email" style="min-height: 48px; padding: 0 12px; border: 1px solid #c9d3df; border-radius: 8px; font: inherit; font-size: 16px">
+</label>
+</sc-if>
+
+<sc-if value="{{s2}}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 14px; font-weight: 500">Trình độ tiếng Nhật</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{levels}}" as="lv" hint-placeholder-count="5">
+<button onClick="{{lv.pick}}" style="min-height: 44px; min-width: 56px; padding: 0 14px; border-radius: 999px; border: 1px solid {{lv.border}}; background: {{lv.bg}}; color: {{lv.fg}}; font: inherit; font-weight: 700; cursor: pointer">{{lv.label}}</button>
+</sc-for>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Bạn đang ở đâu?
+<select style="min-height: 48px; padding: 0 12px; border: 1px solid #c9d3df; border-radius: 8px; font: inherit; font-size: 16px; background: #ffffff"><option>Đang ở Nhật</option><option>Đang ở nước ngoài</option></select>
+</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Visa hiện tại (nếu ở Nhật)
+<select style="min-height: 48px; padding: 0 12px; border: 1px solid #c9d3df; border-radius: 8px; font: inherit; font-size: 16px; background: #ffffff"><option>Thực tập sinh</option><option>Tokutei 1</option><option>Du học</option><option>Khác</option></select>
+</label>
+<label style="display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 15px"><input type="checkbox" style="width: 20px; height: 20px"> Đã đỗ kỳ thi kỹ năng Tokutei</label>
+<label style="display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 15px"><input type="checkbox" style="width: 20px; height: 20px"> Đã hoàn thành thực tập sinh 3 năm</label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Kinh nghiệm làm việc (ngắn gọn)
+<textarea rows="3" style="padding: 10px 12px; border: 1px solid #c9d3df; border-radius: 8px; font: inherit; font-size: 16px"></textarea>
+</label>
+</sc-if>
+
+<sc-if value="{{s3}}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500">Ảnh chân dung
+<span style="display: flex; align-items: center; justify-content: center; min-height: 88px; border: 2px dashed #c9d3df; border-radius: 10px; color: #4b5866; font-weight: 400">Chụp ảnh hoặc chọn từ máy</span>
+<input type="file" accept="image/*" style="font-size: 14px">
+</label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500">CV / chứng chỉ (PDF, ảnh — không bắt buộc)
+<input type="file" style="font-size: 14px">
+</label>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.6"><input type="checkbox" style="width: 20px; height: 20px; flex: none; margin-top: 2px"> <span>Tôi đồng ý để ALTIMA dùng thông tin này cho việc giới thiệu việc làm, theo <a href="#">chính sách bảo mật</a>.</span></label>
+</sc-if>
+
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 24px 0">
+<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#1e5a8c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M7 12.5l3 3 7-7"></path></svg>
+<div style="font-size: 22px; font-weight: 700">Đã nhận hồ sơ!</div>
+<div style="font-size: 15px; line-height: 1.7; color: #4b5866">Mã hồ sơ của bạn: <strong style="color: #17212b">[MÃ HỒ SƠ]</strong><br>Nhân viên ALTIMA sẽ liên hệ qua Zalo hoặc điện thoại trong [số] ngày làm việc.</div>
+<a href="Career-Search.dc.html" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border: 1px solid #1e5a8c; border-radius: 8px; font-weight: 700; text-decoration: none">Xem thêm việc làm</a>
+</div>
+</sc-if>
+
+</div>
+
+<sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 14px 20px 24px; border-top: 1px solid #e1e7ef; display: flex; gap: 10px">
+<sc-if value="{{canBack}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{back}}" style="min-height: 52px; padding: 0 20px; border: 1px solid #c9d3df; background: #ffffff; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer">Quay lại</button>
+</sc-if>
+<button onClick="{{next}}" style="flex: 1; min-height: 52px; border: 0; background: #1e5a8c; color: #ffffff; border-radius: 10px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">{{nextLabel}}</button>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { step: 1, jlpt: 'N4' };
+}
+renderVals() {
+const step = this.state.step;
+const names = { 1: 'Thông tin cơ bản', 2: 'Tiếng Nhật & kinh nghiệm', 3: 'Ảnh & xác nhận' };
+const on = '#1e5a8c', off = '#e1e7ef';
+const levels = ['N5', 'N4', 'N3', 'N2', 'N1', 'Chưa có'].map((label) => {
+const sel = this.state.jlpt === label;
+return { label, bg: sel ? '#1e5a8c' : '#ffffff', fg: sel ? '#ffffff' : '#17212b', border: sel ? '#1e5a8c' : '#c9d3df', pick: () => this.setState({ jlpt: label }) };
+});
+return {
+step, stepName: names[step] || '',
+s1: step === 1, s2: step === 2, s3: step === 3, done: step === 4, notDone: step < 4, canBack: step > 1 && step < 4,
+bar1: step >= 1 ? on : off, bar2: step >= 2 ? on : off, bar3: step >= 3 ? on : off,
+nextLabel: step === 3 ? 'Gửi hồ sơ' : 'Tiếp tục',
+levels,
+next: () => this.setState({ step: Math.min(4, step + 1) }),
+back: () => this.setState({ step: Math.max(1, step - 1) })
+};
+}
+}
+</script>
+</body>
+</html>
