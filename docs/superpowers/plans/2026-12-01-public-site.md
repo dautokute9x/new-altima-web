@@ -137,6 +137,7 @@ Mọi dữ liệu đi qua API công khai của ALTIMA ONE.
   - `esc(value: unknown) -> string`: escape `& < > " '`; `null` / `undefined` → `''`.
   - `t(lang, key, vars?) -> string`. Khóa không có trong ngôn ngữ đó thì dùng bản `vi`. Khóa không có ở đâu cả thì ném lỗi trong test, còn khi chạy thật thì trả về chính khóa.
   - `LANGS = ['vi', 'id', 'my', 'en', 'ja']`.
+  - `src/urls.js`: `configureUrls({ corpBase, careerBase })`, `corpUrl(path)`, `careerUrl(path)`. Mọi link giữa hai site (và link tuyệt đối trong sitemap, canonical, hreflang) đi qua hai hàm này. Bản thật: `corpBase = 'https://' + CORP_HOST`, `careerBase = 'https://' + CAREER_HOST`. Bản demo tĩnh (Task 9): `corpBase = ''`, `careerBase = '/career'`.
   - `careerLayout({ lang, path, title, body, canonical? })`: header có logo ALTIMA CAREER, menu (Tìm việc → `/{lang}/`, Đăng ký CV → `/{lang}/apply`, Tokutei là gì? → `/{lang}/tokutei`, Liên hệ → `https://{CORP_HOST}/contact`) và bộ chọn ngôn ngữ dạng link `/{lang}{rest}`. Footer có link chính sách bảo mật và site công ty.
   - `corpLayout({ path, title, body })`: header và footer theo mẫu Corporate-B. Footer có 2 văn phòng và 3 số giấy phép đúng như spec §3.
 
@@ -312,6 +313,38 @@ Mọi dữ liệu đi qua API công khai của ALTIMA ONE.
 - [ ] **Step 3:** Viết các file triển khai và README.
 - [ ] **Step 4:** `npm test` → PASS. `docker build .` nếu môi trường có Docker; không có thì ghi rõ là chưa chạy.
 - [ ] **Step 5: Commit** `chore: deployment files and README`
+
+### Task 9: Bản demo tĩnh để thử trên Netlify
+
+**Files:**
+- Create: `src/demo-data.js` (6 việc làm mẫu ở nhiều ngành / vùng / mức tiếng Nhật, có cả `ca_hai` và ký túc xá; 3 tin tức mẫu, 1 tin có `anh_link` https; tất cả ghi rõ là dữ liệu mẫu)
+- Create: `scripts/build-demo.mjs` → thư mục `dist-demo/`
+- Create: `public/assets/demo.js` (chỉ được chép vào bản demo)
+- Create: `netlify.toml` (`command = "npm run build:demo"`, `publish = "dist-demo"`, `NODE_VERSION = "24.15.0"`), `downloads/ALTIMA_Web_Netlify_Demo.zip`
+- Modify: `package.json` (script `build:demo`), `README.md` (cách thử demo)
+- Test: `test/demo.test.js`
+
+**Interfaces:**
+- Consumes: `createApp` với client ONE giả đọc `src/demo-data.js`; `configureUrls({ corpBase: '', careerBase: '/career' })`.
+- Produces: `buildDemo(outDir) -> { pages: number }`.
+  - Gọi `createApp` trong bộ nhớ, lấy HTML của mọi trang GET của cả hai site:
+    - site công ty ở `/` (trang chủ, service, support, about, news, mỗi tin, contact, request-documents, privacy);
+    - ALTIMA CAREER ở `/career/{lang}/` cho 5 ngôn ngữ (danh sách việc, mỗi việc, apply, apply?job=… cho từng việc, tokutei, privacy).
+  - Mỗi trang ghi thành `…/index.html`. Riêng `apply?job=MA` ghi thành `/career/{lang}/apply/MA/index.html`; link "Ứng tuyển" trong bản demo trỏ tới đường dẫn này.
+  - Trang danh sách việc làm trong demo lọc bằng JS trên trình duyệt (`demo.js` đọc các thuộc tính `data-*` trên từng thẻ việc), vì demo không có máy chủ để nhận query.
+  - Mọi form có `data-demo`. `demo.js` chặn submit và kiểm tra trên trình duyệt các ô bắt buộc, ảnh (jpg/png, ≤ 3 MB), CV (pdf/jpg/png, ≤ 7 MB) và ô đồng ý, với thông báo lỗi theo ngôn ngữ của trang. Hợp lệ thì chuyển sang trang cảm ơn với mã `DEMO-xxxx`. Không gửi gì ra ngoài.
+  - Mỗi trang có dải "BẢN DEMO — dữ liệu mẫu, không gửi hồ sơ thật" (dịch 5 ngôn ngữ; site công ty tiếng Nhật).
+  - Chép `public/` (kèm `demo.js`) và `_redirects` của Netlify cho các link Webflow cũ (Task 7).
+- CSP của bản demo do Netlify phục vụ: thêm `_headers` với cùng CSP như bản thật.
+
+- [ ] **Step 1: Viết test lỗi trước**
+  - `test('buildDemo writes every page of both sites with relative links only')`: không còn `https://altima-co.com` hay `https://career.altima-co.com` trong link điều hướng; mọi `href` nội bộ đều trỏ tới file tồn tại trong `dist-demo`.
+  - `test('every demo page shows the demo ribbon and every form carries data-demo')`
+  - `test('_redirects lists the legacy Webflow paths')`
+- [ ] **Step 2:** Chạy → FAIL.
+- [ ] **Step 3: Implement.** Đóng gói `dist-demo` thành `downloads/ALTIMA_Web_Netlify_Demo.zip`.
+- [ ] **Step 4:** Chạy → PASS. Mở `dist-demo` bằng một server tĩnh và Playwright: không có lỗi JS, không cuộn ngang ở 390 px, form demo hiện lỗi khi thiếu ảnh và chuyển sang trang cảm ơn khi đủ.
+- [ ] **Step 5: Commit** `feat: static Netlify demo of both sites with sample data`
 
 ---
 
