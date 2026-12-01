@@ -3,25 +3,11 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SECURITY_HEADERS, isPathInside, send, notFound } from './http.js';
+import { routes } from './routes.js';
+// Page modules (Task 3+) are imported here; they push into routes at import time.
 
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2' };
-const LANGS = ['vi', 'id', 'my', 'en', 'ja'];
-
-function pickLang(header = '') {
-  for (const part of header.split(',')) {
-    const tag = part.split(';')[0].trim().toLowerCase().split('-')[0];
-    if (LANGS.includes(tag)) return tag;
-  }
-  return 'vi';
-}
-
-// Later tasks push [method, pattern(RegExp|string), handler(req, res, params)] entries.
-export const routes = {
-  corp: [['GET', '/', (req, res) => send(res, 200, '<!doctype html><html lang="ja"><meta charset="utf-8"><title>ALTIMA</title>')]],
-  career: [['GET', '/', (req, res) => { res.writeHead(302, { Location: `/${pickLang(req.headers['accept-language'])}/` }); res.end(); }]],
-};
-
 function match(table, method, pathname) {
   for (const [m, pattern, handler] of table) {
     if (m !== method && !(m === 'GET' && method === 'HEAD')) continue;
@@ -35,6 +21,7 @@ function match(table, method, pathname) {
 async function serveStatic(site, res, pathname) {
   let rel;
   try { rel = decodeURIComponent(pathname); } catch { return false; }
+  if (rel.split('/').some((seg) => seg.startsWith('.'))) return false;
   for (const root of [path.join(PUBLIC, site), PUBLIC]) {
     const target = path.join(root, rel);
     if (!isPathInside(root, target)) continue;
@@ -55,7 +42,8 @@ export function createApp({ one, corpHost = 'altima-co.com', careerHost = 'caree
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
     try {
       const host = (req.headers.host ?? '').split(':')[0].toLowerCase();
-      const url = new URL(req.url, 'http://x');
+      let url;
+      try { url = new URL(req.url, 'http://x'); } catch { return send(res, 400, '<!doctype html><meta charset="utf-8"><title>400</title>'); }
       if (host === `www.${corpHost}`) {
         res.writeHead(301, { Location: `https://${corpHost}${url.pathname}${url.search}` });
         return res.end();

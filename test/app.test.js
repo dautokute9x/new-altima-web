@@ -44,12 +44,20 @@ test('security headers on every response', () => withApp(async (get) => {
 }));
 
 test('static files are served from public/ without path traversal', () => withApp(async (get) => {
-  for (const p of ['/../package.json', '/%2e%2e/package.json', '/assets/%2e%2e/%2e%2e/package.json']) {
+  for (const p of ['/../package.json', '/%2e%2e/package.json', '/assets/%2e%2e/%2e%2e/package.json', '/..%2fpackage.json', '/%2e%2e%2fpackage.json', '/assets/..%5c..%5cpackage.json', '/%00', '/.gitkeep', '/assets/%2egit/x']) {
     assert.equal((await get(p, 'career.altima-co.com')).status, 404, p);
   }
   const css = await get('/assets/career.css', 'career.altima-co.com');
   assert.equal(css.status, 200);
   assert.match(css.headers.get('content-type'), /^text\/css/);
+}));
+
+test('Accept-Language honours q-values; malformed URL is 400', () => withApp(async (get) => {
+  const loc = async (al) => (await get('/', 'career.altima-co.com', { 'accept-language': al })).headers.get('location');
+  assert.equal(await loc('en;q=0.1, ja;q=0.9'), '/ja/');
+  assert.equal(await loc('ja;q=0, en'), '/en/');
+  assert.equal(await loc('fr, de'), '/vi/');
+  assert.equal((await get('http://[', 'altima-co.com')).status, 400);
 }));
 
 test('clientIp uses last X-Forwarded-For only when trusted', () => {
