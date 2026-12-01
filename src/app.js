@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SECURITY_HEADERS, isPathInside, send, notFound } from './http.js';
 import { routes } from './routes.js';
+import { configureUrls } from './urls.js';
 import './career/pages.js'; // page modules push into routes at import time
 
 const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -36,7 +37,8 @@ async function serveStatic(site, res, pathname) {
   return false;
 }
 
-export function createApp({ one, corpHost = 'altima-co.com', careerHost = 'career.altima-co.com', trustProxy = false, now = () => new Date() } = {}) {
+export function createApp({ one, corpHost = 'altima-co.com', careerHost = 'career.altima-co.com', trustProxy = false, now = () => new Date(), urls } = {}) {
+  configureUrls(urls ?? { corpBase: `https://${corpHost}`, careerBase: `https://${careerHost}` });
   const ctx = { one, trustProxy, now };
   return http.createServer(async (req, res) => {
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);

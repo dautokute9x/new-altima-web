@@ -1,5 +1,8 @@
 import { routes } from '../routes.js';
 import { send, notFound } from '../http.js';
+import { t } from '../i18n/index.js';
+import { esc } from '../html.js';
+import { careerLayout } from '../views/career-layout.js';
 import { careerJobs, filterJobs } from '../views/career-jobs.js';
 import { careerJob } from '../views/career-job.js';
 import { careerStatic } from '../views/career-static.js';
@@ -21,8 +24,12 @@ routes.career.push(
   }],
   ['GET', new RegExp(`^/${L}/jobs/(?<ma>[^/]+)$`), async (req, res, { lang, ma }, ctx) => {
     try { ma = decodeURIComponent(ma); } catch { return notFound(res, 'career', lang); }
-    const { items } = await ctx.one.jobs(lang);
+    const { items, unavailable } = await ctx.one.jobs(lang);
     const job = items.find((j) => j.ma === ma);
+    if (!job && unavailable) {
+      const body = `<main id="main" class="prose"><p class="notice unavailable" role="status">${esc(t(lang, 'jobs.unavailable'))}</p></main>`;
+      return send(res, 503, careerLayout({ lang, path: path(req), title: `${t(lang, 'jobs.title')} | ALTIMA CAREER`, body }), { 'Retry-After': '60', 'Cache-Control': 'no-store' });
+    }
     if (!job) return notFound(res, 'career', lang);
     send(res, 200, careerJob({ lang, path: path(req), job }));
   }],

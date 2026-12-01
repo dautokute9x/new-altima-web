@@ -19,7 +19,7 @@ async function withApp(one, fn) {
       let body = '';
       res.setEncoding('utf8');
       res.on('data', (c) => { body += c; });
-      res.on('end', () => resolve({ status: res.statusCode, location: res.headers.location, body }));
+      res.on('end', () => resolve({ status: res.statusCode, location: res.headers.location, headers: res.headers, body }));
     }).on('error', reject);
   });
   try { await fn(get); } finally { await new Promise((r) => app.close(r)); app.closeAllConnections?.(); }
@@ -42,8 +42,8 @@ test('job list renders jobs from ONE, escaped, in the requested language', () =>
   assert.match(r.body, /&lt;script&gt;x&lt;\/script&gt;/);
   assert.ok(!r.body.includes('<script>x'));
   assert.deepEqual(mas(r.body), ['J1', 'J2', 'J3']);
-  assert.match(r.body, /href="\/vi\/apply\/J1"/);
-  assert.match(r.body, /href="\/vi\/jobs\/J1"/);
+  assert.match(r.body, /href="https:\/\/career\.altima-co\.com\/vi\/apply\/J1"/);
+  assert.match(r.body, /href="https:\/\/career\.altima-co\.com\/vi\/jobs\/J1"/);
   assert.match(r.body, /data-linh-vuc="[^"]+" data-vung="kanto" data-nhan="ca_hai" data-jlpt="4" data-ktx="1" data-text="/);
   const en = await get('/en/');
   assert.match(en.body, /<html lang="en">/);
@@ -70,12 +70,12 @@ test('job detail: 404 for unknown ma; id/my/en canonical points to /ja/jobs/{ma}
   for (const l of ['id', 'my', 'en']) {
     const r = await get(`/${l}/jobs/J2`);
     assert.equal(r.status, 200);
-    assert.match(r.body, /<link rel="canonical" href="[^"]*\/ja\/jobs\/J2">/);
-    assert.match(r.body, new RegExp(`href="https://translate\\.google\\.com/translate\\?sl=ja&amp;tl=${l}&amp;u=[^"]*ja%2Fjobs%2FJ2" target="_blank" rel="noopener"`));
+    assert.ok(r.body.includes('<link rel="canonical" href="https://career.altima-co.com/ja/jobs/J2">'), l);
+    assert.ok(r.body.includes(`href="https://translate.google.com/translate?sl=ja&amp;tl=${l}&amp;u=https%3A%2F%2Fcareer.altima-co.com%2Fja%2Fjobs%2FJ2" target="_blank" rel="noopener"`), l);
   }
   for (const l of ['vi', 'ja']) {
     const r = await get(`/${l}/jobs/J2`);
-    assert.match(r.body, new RegExp(`<link rel="canonical" href="[^"]*/${l}/jobs/J2">`));
+    assert.ok(r.body.includes(`<link rel="canonical" href="https://career.altima-co.com/${l}/jobs/J2">`), l);
     assert.ok(!r.body.includes('translate.google.com'));
   }
 }));
@@ -84,6 +84,20 @@ test('ONE unavailable: list page is 200 with the unavailable notice', () => with
   const r = await get('/vi/');
   assert.equal(r.status, 200);
   assert.match(r.body, /class="notice unavailable"/);
+}));
+
+test('job detail while ONE is unavailable and ma not cached: 503 with Retry-After, not 404', () => withApp(one({ jobs: async () => ({ items: [], stale: false, unavailable: true }) }), async (get) => {
+  const r = await get('/vi/jobs/J1');
+  assert.equal(r.status, 503);
+  assert.equal(r.headers['retry-after'], '60');
+  assert.equal(r.headers['cache-control'], 'no-store');
+  assert.match(r.body, /class="notice unavailable"/);
+}));
+
+test('place names: romaji plus kanji off ja, kanji only on ja', () => withApp(one(), async (get) => {
+  assert.match((await get('/vi/')).body, /Kanagawa \(神奈川県\)/);
+  const ja = (await get('/ja/')).body;
+  assert.ok(ja.includes('<p class="place">神奈川県</p>'));
 }));
 
 test('stale data renders normally', () => withApp(one({ jobs: async () => ({ items: JOBS, stale: true, unavailable: false }) }), async (get) => {

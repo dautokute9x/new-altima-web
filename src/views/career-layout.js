@@ -19,7 +19,7 @@ export function careerLayout({ lang, path, title, description, body, canonical, 
 <header class="site-header"><div class="wrap head">
 <a class="logo" href="${esc(careerUrl(`/${lang}/`))}">ALTIMA <span>CAREER</span></a>
 <nav class="menu" aria-label="${esc(t(lang, 'a11y.menu'))}">${menu.join('')}</nav>
-<nav class="langs" aria-label="${esc(t(lang, 'a11y.lang'))}">${langs}</nav>
+<nav class="langs" aria-label="${esc(t(lang, 'a11y.lang'))}"><details class="fold"><summary>${esc(NAMES[lang])}</summary><div>${langs}</div></details></nav>
 </div></header>
 ${body}
 <footer class="site-footer"><div class="wrap foot">

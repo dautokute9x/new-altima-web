@@ -1,5 +1,6 @@
 import { esc } from '../html.js';
 import { t } from '../i18n/index.js';
+import { placeName } from '../regions.js';
 import { careerUrl } from '../urls.js';
 import { careerLayout } from './career-layout.js';
 
@@ -17,7 +18,7 @@ export function careerJob({ lang, path, job: j }) {
 <article class="job">
 <div class="tags"><span class="tag">${esc(j.linh_vuc)}</span>${j.tu_cach ? `<span class="tag warm">${esc(j.tu_cach)}</span>` : ''}${j.ky_tuc_xa ? `<span class="tag">${T('jobs.ktx')}</span>` : ''}</div>
 <h1>${esc(j.tieu_de)}</h1>
-<dl class="facts">${fact('job.place', j.tinh_thanh)}${fact('jobs.salary', j.luong)}${fact('jobs.jlpt', j.tieng_nhat)}</dl>
+<dl class="facts">${fact('job.place', placeName(lang, j.tinh_thanh))}${fact('jobs.salary', j.luong)}${fact('jobs.jlpt', j.tieng_nhat)}</dl>
 <h2>${T('job.desc')}</h2>
 <div class="desc">${desc}</div>
 <div class="actions"><a class="btn btn-primary" href="${esc(careerUrl(`/${lang}/apply/${ma}`))}">${T('jobs.apply')}</a>${translate}</div>
