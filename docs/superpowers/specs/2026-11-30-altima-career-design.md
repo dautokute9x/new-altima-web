@@ -86,11 +86,14 @@ Trình duyệt ──► Site công khai (Node, render HTML phía máy chủ)
                         │  gọi từ máy chủ tới máy chủ, có khóa API
                         ▼
                 ALTIMA ONE  /api/public/*  (API hẹp, chỉ 3 việc)
-                  ├─ GET  jobs          : đơn tuyển đã đăng công khai, chỉ trường công khai
-                  ├─ GET  news          : tin tức đã xuất bản (xem 5.6, quyết định 2)
-                  ├─ POST applications  : hồ sơ ứng viên (kèm ảnh / CV) → hàng chờ duyệt
-                  └─ POST inquiries     : liên hệ / yêu cầu tài liệu của doanh nghiệp → hàng chờ duyệt
+                  ├─ GET  /api/public/jobs?lang=   : đơn tuyển đã đăng công khai, chỉ trường công khai
+                  ├─ GET  /api/public/news         : tin tức đã xuất bản (xem 5.6, quyết định 2)
+                  └─ POST /api/public/submissions  : 1 endpoint cho cả 4 loại (`loai`):
+                                                     ung_tuyen / dang_ky_cv (kèm ảnh / CV) và
+                                                     lien_he / tai_lieu của doanh nghiệp → hàng chờ duyệt
 ```
+
+- Bản đã làm (kế hoạch 1/2) gộp "applications" và "inquiries" thành `POST /api/public/submissions`. Tệp: ảnh chân dung bắt buộc (jpg / png, ≤ 3 MB), CV không bắt buộc (pdf / jpg / png, ≤ 7 MB). `tinh_thanh` phải đúng tên 都道府県 (vd. `東京都`); `dong_y: true` bắt buộc ở cả 4 loại.
 
 - Trình duyệt **không** gọi thẳng ALTIMA ONE. Chỉ máy chủ của site công khai gọi, bằng khóa API bí mật. Nhờ đó, nếu muốn, ALTIMA ONE vẫn có thể chỉ mở cho mạng nội bộ / IP của site công khai.
 - API công khai không có endpoint đọc PERSON, APPLICATION hay tệp. Chỉ ghi vào bảng chờ duyệt và chỉ đọc các trường công khai của đơn tuyển.

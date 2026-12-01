@@ -12,7 +12,7 @@ Nâng cấp hệ thống web ALTIMA theo mô hình 3 khối:
 |---|---|
 | [Bản thiết kế (đã duyệt)](docs/superpowers/specs/2026-11-30-altima-career-design.md) | Mục đích, phạm vi, các cách đã cân nhắc, quyết định |
 | [Kế hoạch 1/2: phần ALTIMA ONE](docs/superpowers/plans/2026-11-30-altima-one-public-intake.md) | API công khai, hàng "Chờ duyệt", đăng tin công khai, tin tức. **Thực hiện trong repo `hr-tokutei-web`**, các đường dẫn file trong kế hoạch là của repo đó |
-| Kế hoạch 2/2: site công khai | Chưa viết. Site công ty Hướng B + ALTIMA CAREER, sẽ xây trong repo này |
+| [Kế hoạch 2/2: site công khai](docs/superpowers/plans/2026-12-01-public-site.md) | Site công ty Hướng B + ALTIMA CAREER 5 ngôn ngữ, xây trong repo này. Kế hoạch 1 đã xong và đã merge vào `main` của `hr-tokutei-web` |
 
 ## Mẫu giao diện
 
