@@ -1,8 +1,9 @@
 import { createApp } from './app.js';
+import { createOne } from './one.js';
 
 const env = process.env;
 const app = createApp({
-  one: null, // Task 2: createOneClient({ url: env.ONE_API_URL, key: env.PUBLIC_API_KEY })
+  one: createOne({ baseUrl: env.ONE_API_URL, apiKey: env.PUBLIC_API_KEY }),
   corpHost: env.CORP_HOST || 'altima-co.com',
   careerHost: env.CAREER_HOST || 'career.altima-co.com',
   trustProxy: env.TRUST_PROXY === '1',
