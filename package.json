@@ -1,0 +1,7 @@
+{
+  "name": "new-altima-web",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.15" },
+  "scripts": { "start": "node src/server.js", "test": "node --test" }
+}
