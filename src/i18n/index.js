@@ -7,6 +7,7 @@ import ja from './ja.js';
 export const LANGS = ['vi', 'id', 'my', 'en', 'ja'];
 export const DICTS = { vi, id, my, en, ja };
 
+// Returns plain text (not HTML): callers must esc() it.
 // Missing key: throws under `node --test` (NODE_TEST_CONTEXT), returns the key in production.
 export function t(lang, key, vars = {}) {
   const s = DICTS[lang]?.[key] ?? vi[key];

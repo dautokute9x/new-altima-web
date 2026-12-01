@@ -8,7 +8,7 @@ export const attrs = (o) => Object.entries(o)
 
 const FONTS = {
   corp: 'https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Inter:wght@500;700;800&display=swap',
-  career: 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&display=swap',
+  career: 'https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=Noto+Sans+Myanmar:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap',
 };
 
 // alternates: [{ hreflang, href }]; body is trusted, already-escaped HTML.

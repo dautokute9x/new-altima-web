@@ -8,7 +8,7 @@ export function corpLayout({ path, title, description, body, canonical }) {
   const html = `<a class="skip" href="#main">本文へスキップ</a>
 <header class="site-header"><div class="wrap head">
 <a class="logo" href="${esc(corpUrl('/'))}">ALTIMA</a>
-<nav class="menu" aria-label="メインメニュー">${NAV.map(([l, p]) => `<a href="${esc(corpUrl(p))}"${path === p || path.startsWith(p + '/') ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
+<nav class="menu" aria-label="メインメニュー">${NAV.map(([l, p]) => `<a href="${esc(corpUrl(p))}"${path === p || path.startsWith(p + '/') ? ' aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</nav>
 <a class="btn btn-gold" href="${esc(corpUrl('/contact'))}">相談・資料請求</a>
 </div></header>
 ${body}
