@@ -9,11 +9,20 @@ export function createOne({ baseUrl, apiKey, ttlMs = 60_000, staleMs = 86_400_00
       signal: AbortSignal.timeout(timeout),
     });
 
+  // Never log headers or the key: only method, path (no query) and status/error name.
+  const log = (method, path, what) =>
+    console.error(`ONE ${method} ${path.split('?')[0]} -> ${what}${what === 401 || what === 403 ? ' (check PUBLIC_API_KEY)' : ''}`);
+
   async function fetchItems(path) {
-    const r = await call(path, {}, 8000);
-    const body = await r.json();
-    if (!r.ok || !body?.ok || !Array.isArray(body.value)) throw new Error('upstream');
-    return body.value;
+    try {
+      const r = await call(path, {}, 8000);
+      const body = await r.json().catch(() => null);
+      if (!r.ok || !body?.ok || !Array.isArray(body.value)) throw r.ok ? 'bad body' : r.status;
+      return body.value;
+    } catch (e) {
+      log('GET', path, typeof e === 'object' ? e?.name ?? 'Error' : e);
+      throw e;
+    }
   }
 
   async function list(key, path) {
@@ -43,15 +52,17 @@ export function createOne({ baseUrl, apiKey, ttlMs = 60_000, staleMs = 86_400_00
         }, 30_000);
         const body = await r.json().catch(() => null);
         if (r.ok && body?.ok) return { ok: true, ma: body.value?.ma, duplicate: !!body.value?.duplicate };
-        if (r.status === 429) return { ok: false, status: 429 };
+        if (r.status === 429) { log('POST', '/api/public/submissions', 429); return { ok: false, status: 429 }; }
         if (r.status === 400 && typeof body?.error === 'string' && body.error.startsWith('VALIDATION|')) {
           try {
             const { field, code } = JSON.parse(body.error.slice(11));
             return { ok: false, field, code, status: 400 };
           } catch { /* fall through */ }
         }
+        log('POST', '/api/public/submissions', r.status);
         return { ok: false, status: r.status === 400 ? 400 : 503 };
-      } catch {
+      } catch (e) {
+        log('POST', '/api/public/submissions', e?.name ?? 'Error');
         return { ok: false, status: 503 };
       }
     },

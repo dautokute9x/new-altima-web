@@ -79,3 +79,40 @@ test('apiKey is sent as Bearer and never appears in returned objects', async (t)
   assert.equal(f.hits[1].auth, 'Bearer SECRET-KEY');
   assert.ok(!JSON.stringify(out).includes('SECRET-KEY'));
 });
+
+async function capture(fn) {
+  const orig = console.error, lines = [];
+  console.error = (...a) => lines.push(a.join(' '));
+  try { await fn(); } finally { console.error = orig; }
+  return lines.join('\n');
+}
+
+test('401 logs a PUBLIC_API_KEY hint without the key value', async (t) => {
+  const f = await fake(() => [401, { ok: false }]);
+  t.after(f.close);
+  const one = createOne({ baseUrl: f.url, apiKey: 'SECRET-KEY' });
+  const out = await capture(async () => { await one.jobs('ja'); await one.submit({}); });
+  assert.match(out, /ONE GET \/api\/public\/jobs -> 401/);
+  assert.match(out, /ONE POST \/api\/public\/submissions -> 401/);
+  assert.match(out, /PUBLIC_API_KEY/);
+  assert.ok(!out.includes('SECRET-KEY'));
+  const net = await capture(() => createOne({ baseUrl: 'http://127.0.0.1:1', apiKey: 'k' }).news());
+  assert.match(net, /ONE GET \/api\/public\/news -> /);
+});
+
+test('after a failed fetch the next call retries', async (t) => {
+  let fail = true;
+  const f = await fake(() => (fail ? [500, {}] : jobs([{ ma: 'R' }])));
+  t.after(f.close);
+  const one = createOne({ baseUrl: f.url, apiKey: 'k' });
+  await capture(async () => assert.equal((await one.jobs('ja')).unavailable, true));
+  fail = false;
+  assert.deepEqual((await one.jobs('ja')).items, [{ ma: 'R' }]);
+  assert.equal(f.hits.length, 2);
+});
+
+test('malformed VALIDATION json gives status 400 without throwing', async (t) => {
+  const f = await fake(() => [400, { ok: false, error: 'VALIDATION|{oops' }]);
+  t.after(f.close);
+  assert.deepEqual(await createOne({ baseUrl: f.url, apiKey: 'k' }).submit({}), { ok: false, status: 400 });
+});
